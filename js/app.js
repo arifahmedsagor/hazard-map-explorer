@@ -44,9 +44,9 @@
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.control.scale({ position: "bottomright", imperial: false }).addTo(map);
 
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    subdomains: "abcd", maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, className: "basemap",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
   const gswAttr = 'Surface water: <a href="https://global-surface-water.appspot.com/">EC JRC/Google</a>';
@@ -86,7 +86,9 @@
       const yr = document.getElementById("year");
       yr.min = d.firstYear || Math.min(...years);
       yr.max = Math.max(...years, new Date().getFullYear() - 1);
-      state.year = Math.max(...years);
+      // Start on the latest year that had a storm of cyclone strength
+      const strongYears = state.storms.filter(s => (s.maxWind ?? 0) >= 34).map(s => s.year);
+      state.year = strongYears.length ? Math.max(...strongYears) : Math.max(...years);
       yr.value = state.year;
     } catch (e) {
       document.getElementById("storm-count").textContent = t("noData");
@@ -121,8 +123,18 @@
     }
   }
 
+  const MONTHS = {
+    en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    bn: ["জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন", "জুলা", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে"],
+  };
+  function stormName(s) {
+    if (s.name) return s.name;
+    const m = Number(String(s.points[0][3]).slice(5, 7));
+    return m ? `${t("unnamed")} (${MONTHS[state.lang][m - 1]})` : t("unnamed");
+  }
+
   function stormLabel(s) {
-    const name = s.name || t("unnamed");
+    const name = stormName(s);
     const cat = catOf(s.maxWind);
     const yr = state.lang === "bn" ? toBn(s.year) : s.year;
     const w = s.maxWind == null ? "" : ` · ${t("maxWind")} ${state.lang === "bn" ? toBn(s.maxWind) : s.maxWind} ${t("kt")}`;
@@ -194,7 +206,7 @@
       ${near.length ? `<ul class="storm-list">${near.map(n => {
         const c = catOf(n.s.maxWind);
         return `<li><span class="dot" style="background:${c.color}"></span>
-          <div><strong>${escapeHtml(n.s.name || t("unnamed"))}</strong> · ${fmt(n.s.year)}<br>
+          <div><strong>${escapeHtml(stormName(n.s))}</strong> · ${fmt(n.s.year)}<br>
           <small>${t("cat")[c.key]} · ${t("closest")} ${fmt(n.km)} ${t("km")}${n.wind != null ? ` (${fmt(n.wind)} ${t("kt")})` : ""}</small></div></li>`;
       }).join("")}</ul>` : `<p class="muted">${state.storms.length ? t("none") : t("noData")}</p>`}
       <p class="note">${t("waterNote")}</p>`;

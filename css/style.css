@@ -16,6 +16,7 @@ body {
 }
 body.bn { font-family: "Hind Siliguri", Inter, system-ui, sans-serif; font-size: 15px; }
 #map { position: fixed; inset: 0; background: #dfe6ee; }
+.basemap { filter: grayscale(0.75) brightness(1.04) contrast(0.9); }
 
 .panel {
   position: fixed; z-index: 1000;

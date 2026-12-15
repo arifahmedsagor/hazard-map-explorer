@@ -53,11 +53,12 @@ To run the map locally, serve the folder with any static server, for example `py
 | Cyclone tracks | [IBTrACS v04r01](https://www.ncei.noaa.gov/products/international-best-track-archive), NOAA NCEI | Public domain |
 | Surface water | [JRC Global Surface Water](https://global-surface-water.appspot.com/), Pekel et al. 2016 | Free use with credit |
 | Boundaries | [geoBoundaries](https://www.geoboundaries.org), from OCHA/BBS | CC BY 3.0 IGO (districts, upazilas), CC0 (divisions) |
-| Base map | © OpenStreetMap contributors, © CARTO | ODbL |
+| Base map | © OpenStreetMap contributors | ODbL |
 
 ## Limits
 
 - The exposure level counts how often storms passed nearby. It is a measure of likelihood, not a forecast, and it does not yet include storm surge, population or building strength.
+- Wind speeds for storms before about 1977 come from older historical datasets and are less reliable; a few have no wind recorded.
 - Surface water layers end in 2021 and cannot tell river floods from permanent rivers on their own.
 
 ## Contributing
