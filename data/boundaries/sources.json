@@ -1,0 +1,20 @@
+{
+  "adm1": {
+    "level": "ADM1",
+    "features": 8,
+    "source": "Thu Jan 19 07:31:04 2023",
+    "license": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"
+  },
+  "adm2": {
+    "level": "ADM2",
+    "features": 64,
+    "source": "Thu Jan 19 07:31:04 2023",
+    "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)"
+  },
+  "adm3": {
+    "level": "ADM3",
+    "features": 544,
+    "source": "Thu Jan 19 07:31:04 2023",
+    "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)"
+  }
+}
