@@ -1,0 +1,41 @@
+name: Update data
+
+# Downloads boundaries and cyclone tracks with the scripts in scripts/,
+# then commits the results to data/. Runs by hand, on script changes,
+# and once a month so new cyclone seasons are picked up.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/update-data.yml"
+  schedule:
+    - cron: "17 3 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Boundaries (geoBoundaries)
+        run: python scripts/fetch_boundaries.py
+
+      - name: Cyclone tracks (IBTrACS)
+        run: python scripts/fetch_cyclones.py
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898237+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Update data"
+          git push
