@@ -342,9 +342,7 @@ def render_tiles(project, layers, out_dir, zmin, zmax, region):
     sys.path.append(os.path.join(QgsApplication.prefixPath(), "share", "qgis", "python", "plugins"))
     import processing
     from processing.core.Processing import Processing
-    Processing.initialize()
-    from qgis.analysis import QgsNativeAlgorithms
-    QgsApplication.processingRegistry().addProvider(QgsNativeAlgorithms())
+    Processing.initialize()   # also registers QGIS's native algorithms
     order = ["sea", "country_labels", "division_labels", "district_labels", "divisions", "districts", "rivers", "lakes", "bangladesh", "country_borders", "neighbours"]
     root = project.layerTreeRoot()
     for i, n in enumerate(order):
@@ -419,10 +417,10 @@ def main():
     style(layers)
     project.writeEntry("Paths", "/Absolute", False)
     project.write(str(ROOT / "qgis" / "hazard-map-explorer.qgz"))
-    print("project written")
+    print("project written", flush=True)
 
     render_preview(project, layers, raw, ROOT / "docs" / "map-preview.png")
-    print("preview written")
+    print("preview written", flush=True)
     if not a.no_tiles:
         out = ROOT / "tiles"
         render_tiles(project, layers, out, a.zmin, min(a.zmax, 9), REGION)
@@ -438,8 +436,11 @@ def main():
                 "TILE_WIDTH": 256, "TILE_HEIGHT": 256, "TMS_CONVENTION": False,
                 "OUTPUT_DIRECTORY": str(out), "OUTPUT_HTML": "TEMPORARY_OUTPUT",
             })
-        print("tiles written")
-    qgs.exitQgis()
+        print("tiles written", flush=True)
+    # QGIS can crash while shutting down in headless runs; all files are
+    # written by now, so leave without the shutdown step.
+    sys.stdout.flush()
+    os._exit(0)
 
 
 def _feat(lyr, attrs, geom):
