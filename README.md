@@ -2,6 +2,8 @@
 
 **[Open the live map →](https://arifahmedsagor.github.io/hazard-map-explorer/)**
 
+![Cyclone tracks near Bangladesh, map made with QGIS](docs/map-preview.png)
+
 An open, interactive map of natural hazards in Bangladesh. Move through time to see how hazards have changed, and click any place to see what it has faced.
 
 বাংলাদেশের প্রাকৃতিক দুর্যোগের একটি উন্মুক্ত, ইন্টারঅ্যাকটিভ ম্যাপ। সময়ের সাথে দুর্যোগ কীভাবে বদলেছে দেখুন, আর যেকোনো জায়গায় ক্লিক করে জানুন সেখানে কী কী হয়েছে।
@@ -33,15 +35,26 @@ The full research plan is in [docs/project-plan.md](docs/project-plan.md).
 | Part | Where |
 |---|---|
 | Web map (Leaflet, no build step) | `index.html`, `js/`, `css/` |
+| Base map, styled in QGIS | `qgis/hazard-map-explorer.qgz`, built by `qgis/build_basemap.py` |
+| Base map tiles rendered by QGIS | `tiles/` |
 | Data download scripts (Python, standard library only) | `scripts/` |
 | Generated data | `data/` |
 | Automatic data updates (monthly) | `.github/workflows/update-data.yml` |
+| Automatic base map rebuild in QGIS | `.github/workflows/basemap.yml` |
 
 To refresh the data yourself:
 
 ```bash
 python scripts/fetch_boundaries.py
 python scripts/fetch_cyclones.py
+```
+
+### The base map is made in QGIS
+
+The map's background (sea, rivers, neighbouring countries, divisions and districts with English and Bangla names) is styled and rendered in QGIS, so the site needs no outside map service or API key. Open `qgis/hazard-map-explorer.qgz` in QGIS 3.28 or newer to see or change the styles. The GitHub workflow rebuilds the project, the tiles and the preview image with:
+
+```bash
+QT_QPA_PLATFORM=offscreen python3 qgis/build_basemap.py --raw <folder with Natural Earth and boundary files>
 ```
 
 To run the map locally, serve the folder with any static server, for example `python -m http.server`, and open `http://localhost:8000`.
@@ -53,7 +66,7 @@ To run the map locally, serve the folder with any static server, for example `py
 | Cyclone tracks | [IBTrACS v04r01](https://www.ncei.noaa.gov/products/international-best-track-archive), NOAA NCEI | Public domain |
 | Surface water | [JRC Global Surface Water](https://global-surface-water.appspot.com/), Pekel et al. 2016 | Free use with credit |
 | Boundaries | [geoBoundaries](https://www.geoboundaries.org), from OCHA/BBS | CC BY 3.0 IGO (districts, upazilas), CC0 (divisions) |
-| Base map | © OpenStreetMap contributors | ODbL |
+| Base map layers | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 
 ## Limits
 

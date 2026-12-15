@@ -1,0 +1,64 @@
+name: Build base map (QGIS)
+
+# Builds the base map with QGIS: a styled project (qgis/*.qgz), web map tiles
+# (tiles/) and a preview image (docs/map-preview.png). Runs by hand, when the
+# QGIS script changes, and after the Update data workflow finishes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "qgis/build_basemap.py"
+      - ".github/workflows/basemap.yml"
+  workflow_run:
+    workflows: ["Update data"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: basemap
+  cancel-in-progress: true
+
+jobs:
+  basemap:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install QGIS and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            qgis python3-qgis qgis-providers fonts-noto-core
+
+      - name: Download Natural Earth layers
+        run: |
+          mkdir -p raw
+          NE=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson
+          for f in ne_10m_admin_0_countries ne_10m_admin_0_boundary_lines_land \
+                   ne_10m_rivers_lake_centerlines_scale_rank ne_10m_lakes; do
+            curl -sSfL -o raw/$f.geojson $NE/$f.geojson
+          done
+          cp data/boundaries/adm1.geojson data/boundaries/adm2.geojson data/boundaries/adm3.geojson raw/
+          cp data/cyclones.json raw/
+
+      - name: Build project, preview and tiles
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          rm -rf tiles
+          /usr/bin/python3 qgis/build_basemap.py --raw raw --zmin 5 --zmax 11
+          echo "tiles: $(find tiles -name '*.png' | wc -l)"
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898237+github-actions[bot]@users.noreply.github.com"
+          git add -A tiles qgis/hazard-map-explorer.qgz qgis/basemap.gpkg docs/map-preview.png
+          git diff --cached --quiet || git commit -m "Rebuild base map with QGIS"
+          git push

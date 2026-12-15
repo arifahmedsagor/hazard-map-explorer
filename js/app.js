@@ -16,7 +16,7 @@
     { key: "VSCS", min: 64,  color: "#e0452b" },
     { key: "SCS",  min: 48,  color: "#f28c28" },
     { key: "CS",   min: 34,  color: "#f6c343" },
-    { key: "DD",   min: 28,  color: "#7fb3d5" },
+    { key: "DD",   min: 28,  color: "#b49fd6" },
     { key: "D",    min: 0,   color: "#a9b8c6" },
   ];
   const UNKNOWN = { key: "NA", color: "#b8c0cc" };
@@ -29,7 +29,7 @@
     year: 2024,
     cumulative: false,
     adm: {},
-    admLevel: "adm2",
+    admLevel: "adm3",
     lastClick: null,
   };
   const t = (k, ...a) => { const v = I18N[state.lang][k]; return typeof v === "function" ? v(...a) : v; };
@@ -38,16 +38,24 @@
   function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
 
   // ---------- map ----------
-  const map = L.map("map", { zoomControl: false, minZoom: 5, maxZoom: 13, worldCopyJump: false })
+  const map = L.map("map", { zoomControl: false, minZoom: 6, maxZoom: 13, worldCopyJump: false, maxBoundsViscosity: 0.8 })
     .fitBounds(BD_BOUNDS, { padding: [20, 20] });
   L.control.zoom({ position: "topright" }).addTo(map);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.control.scale({ position: "bottomright", imperial: false }).addTo(map);
 
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, className: "basemap",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  // Base map: our own tiles, styled and rendered in QGIS (qgis/build_basemap.py).
+  // No outside map service, so no API key is ever needed.
+  const REGION = [[16.0, 81.0], [30.5, 99.0]];        // zooms 5-9
+  const REGION_DETAIL = [[20.3, 87.6], [26.9, 93.0]];  // zooms 10-11, Bangladesh
+  const baseAttr = 'Base map: <a href="https://github.com/arifahmedsagor/hazard-map-explorer/tree/main/qgis">QGIS</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a>';
+  L.tileLayer("tiles/{z}/{x}/{y}.png", {
+    minZoom: 5, maxNativeZoom: 9, maxZoom: 13, bounds: REGION, attribution: baseAttr,
   }).addTo(map);
+  L.tileLayer("tiles/{z}/{x}/{y}.png", {
+    minZoom: 10, minNativeZoom: 10, maxNativeZoom: 11, maxZoom: 13, bounds: REGION_DETAIL,
+  }).addTo(map);
+  map.setMaxBounds(L.latLngBounds(REGION).pad(0.05));
 
   const gswAttr = 'Surface water: <a href="https://global-surface-water.appspot.com/">EC JRC/Google</a>';
   const gsw = name => L.tileLayer(
@@ -149,7 +157,7 @@
     if (!gj) return;
     admLayer = L.geoJSON(gj, {
       pane: "adm",
-      style: { color: "#2b3a55", weight: state.admLevel === "adm3" ? 0.5 : 1, opacity: 0.55, fill: false },
+      style: { color: "#6b7a90", weight: 0.6, opacity: 0.7, fill: false },
       interactive: false,
     }).addTo(map);
   }
@@ -283,7 +291,6 @@
   $("cumulative").onchange = e => { state.cumulative = e.target.checked; drawStorms(); };
   $("lyr-cyclone").onchange = drawStorms;
   $("lyr-adm").onchange = drawAdm;
-  $("adm-level").onchange = e => { state.admLevel = e.target.value; drawAdm(); };
   for (const k of ["occurrence", "change"]) {
     $("lyr-" + k).onchange = e => {
       if (e.target.checked) waterLayers[k].addTo(map); else map.removeLayer(waterLayers[k]);

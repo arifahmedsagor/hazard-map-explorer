@@ -15,8 +15,7 @@ body {
   font-size: 14px;
 }
 body.bn { font-family: "Hind Siliguri", Inter, system-ui, sans-serif; font-size: 15px; }
-#map { position: fixed; inset: 0; background: #dfe6ee; }
-.basemap { filter: grayscale(0.75) brightness(1.04) contrast(0.9); }
+#map { position: fixed; inset: 0; background: #d3e5f0; }
 
 .panel {
   position: fixed; z-index: 1000;
@@ -43,7 +42,7 @@ select {
 .sw-cyclone { background: linear-gradient(90deg, #f6c343, #e0452b, #5b0a32); }
 .sw-water { background: linear-gradient(90deg, #ffbfe8, #2d6fff); }
 .sw-change { background: linear-gradient(90deg, #e0302a, #111, #2fb240); }
-.sw-adm { height: 0; border-top: 2px dashed #2b3a55; border-radius: 0; }
+.sw-adm { height: 0; border-top: 1.5px solid #6b7a90; border-radius: 0; }
 .legend { list-style: none; margin: 0; padding: 0; }
 .legend li { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 13px; }
 .legend li.ramp { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; color: var(--muted); }
