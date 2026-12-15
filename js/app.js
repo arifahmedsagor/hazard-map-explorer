@@ -19,7 +19,8 @@
     { key: "DD",   min: 28,  color: "#7fb3d5" },
     { key: "D",    min: 0,   color: "#a9b8c6" },
   ];
-  const catOf = w => CATS.find(c => (w ?? 0) >= c.min);
+  const UNKNOWN = { key: "NA", color: "#b8c0cc" };
+  const catOf = w => w == null ? UNKNOWN : CATS.find(c => w >= c.min);
 
   // ---------- state ----------
   const state = {
@@ -108,7 +109,7 @@
     for (const s of list) {
       const pts = s.points;
       for (let i = 1; i < pts.length; i++) {
-        const c = catOf(pts[i][2] ?? pts[i - 1][2]);
+        const c = catOf(pts[i][2] ?? pts[i - 1][2] ?? s.maxWind);
         L.polyline([[pts[i - 1][0], pts[i - 1][1]], [pts[i][0], pts[i][1]]], {
           pane: "storms", color: c.color, weight: faded ? 2 : 3.5,
           opacity: faded ? 0.45 : 0.9, lineCap: "round",
@@ -170,11 +171,13 @@
     }
     near.sort((a, b) => b.s.year - a.s.year);
 
+    // Exposure: storms of cyclonic strength (34 kt or more) at their closest
+    // point to this place, per decade since the first year in the data.
     const firstYear = Number(document.getElementById("year").min);
     const decades = Math.max(1, (new Date().getFullYear() - firstYear) / 10);
-    const strong = near.filter(n => (n.s.maxWind ?? 0) >= 48).length;
-    const rate = near.length / decades;
-    const level = strong / decades >= 1 || rate >= 3 ? "high" : rate >= 1 ? "medium" : "low";
+    const cyclonic = near.filter(n => (n.wind ?? 0) >= 34).length;
+    const rate = cyclonic / decades;
+    const level = rate >= 2 ? "high" : rate >= 0.8 ? "medium" : "low";
     const fmt = n => state.lang === "bn" ? toBn(n) : n;
 
     body.innerHTML = `
@@ -192,7 +195,7 @@
         const c = catOf(n.s.maxWind);
         return `<li><span class="dot" style="background:${c.color}"></span>
           <div><strong>${escapeHtml(n.s.name || t("unnamed"))}</strong> · ${fmt(n.s.year)}<br>
-          <small>${t("cat")[c.key]} · ${t("closest")} ${fmt(n.km)} ${t("km")}</small></div></li>`;
+          <small>${t("cat")[c.key]} · ${t("closest")} ${fmt(n.km)} ${t("km")}${n.wind != null ? ` (${fmt(n.wind)} ${t("kt")})` : ""}</small></div></li>`;
       }).join("")}</ul>` : `<p class="muted">${state.storms.length ? t("none") : t("noData")}</p>`}
       <p class="note">${t("waterNote")}</p>`;
   }
@@ -237,7 +240,7 @@
   // ---------- legend & language ----------
   function buildLegend() {
     const ul = document.getElementById("legend-list");
-    ul.innerHTML = CATS.slice().reverse().map(c =>
+    ul.innerHTML = [UNKNOWN, ...CATS.slice().reverse()].map(c =>
       `<li><span class="sw" style="background:${c.color}"></span>${t("cat")[c.key]}</li>`).join("");
     const extra = [];
     if (document.getElementById("lyr-occurrence").checked)

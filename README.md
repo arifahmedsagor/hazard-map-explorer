@@ -9,7 +9,7 @@ An open, interactive map of natural hazards in Bangladesh. Move through time to 
 ## What it does now (v0.1)
 
 - **Cyclone tracks since 1960**: every storm that passed within 150 km of Bangladesh, coloured by IMD strength. A year slider and play button move through time.
-- **Click a place**: shows its upazila, district and division, the cyclones that passed within 100 km, and a simple exposure level from past frequency.
+- **Click a place**: shows its upazila, district and division, the cyclones that passed within 100 km, and a simple exposure level: how many storms of cyclone strength passed within 100 km per decade.
 - **River and flood water history**: JRC Global Surface Water layers show how often each pixel was water (1984–2021) and where water was gained or lost, which highlights river erosion and accretion.
 - **Boundaries** at division, district and upazila level.
 - **Bangla and English** interface.
@@ -52,7 +52,7 @@ To run the map locally, serve the folder with any static server, for example `py
 |---|---|---|
 | Cyclone tracks | [IBTrACS v04r01](https://www.ncei.noaa.gov/products/international-best-track-archive), NOAA NCEI | Public domain |
 | Surface water | [JRC Global Surface Water](https://global-surface-water.appspot.com/), Pekel et al. 2016 | Free use with credit |
-| Boundaries | [geoBoundaries](https://www.geoboundaries.org) | CC BY 4.0 |
+| Boundaries | [geoBoundaries](https://www.geoboundaries.org), from OCHA/BBS | CC BY 3.0 IGO (districts, upazilas), CC0 (divisions) |
 | Base map | © OpenStreetMap contributors, © CARTO | ODbL |
 
 ## Limits

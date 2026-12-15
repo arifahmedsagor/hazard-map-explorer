@@ -29,7 +29,10 @@ FIRST_YEAR = 1960
 NEAR_KM = 150
 BD_BOX = (20.6, 26.7, 88.0, 92.7)          # lat min, lat max, lon min, lon max
 REGION = (8.0, 30.0, 78.0, 100.0)          # area of track kept for drawing
-WIND_COLS = ["WMO_WIND", "NEWDELHI_WIND", "USA_WIND"]
+# First column with a value wins. Older storms (before about 1977) often have
+# no WMO or New Delhi wind, so historical datasets kept in IBTrACS fill the gap.
+WIND_COLS = ["WMO_WIND", "NEWDELHI_WIND", "USA_WIND", "TD9636_WIND",
+             "DS824_WIND", "NEUMANN_WIND", "MLC_WIND"]
 
 
 def haversine(lat1, lon1, lat2, lon2):
@@ -92,7 +95,7 @@ def main():
         if not s["near"] or len(s["points"]) < 2:
             continue
         winds = [p[2] for p in s["points"] if p[2] is not None]
-        if s["name"] in ("", "Not_Named", "Not Named"):
+        if s["name"] in ("", "Unnamed", "Not_Named", "Not Named", "Noname"):
             s["name"] = None
         kept.append({"id": s["id"], "name": s["name"], "year": s["year"],
                      "maxWind": max(winds) if winds else None, "points": s["points"]})
